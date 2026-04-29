@@ -1,0 +1,958 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap');
+
+  :root {
+    --cmu-red: #C41230;
+    --cmu-red-light: #F8E8EB;
+    --cmu-dark: #1A1A2E;
+    --cmu-teal: #0F6E56;
+    --cmu-teal-light: #E1F5EE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --sidebar-bg: #F7F6F3;
+    --border: rgba(0,0,0,0.09);
+    --text: #1A1A2E;
+    --muted: #6B6B7A;
+    --white: #FFFFFF;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #hub-root {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sidebar-bg);
+    min-height: 640px;
+    display: flex;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+  }
+
+  .sidebar-logo {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .logo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--cmu-red);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark span {
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .logo-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .nav-section {
+    padding: 0 12px;
+    margin-bottom: 4px;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 8px 8px;
+    display: block;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    transition: background 0.15s, color 0.15s;
+    margin-bottom: 2px;
+  }
+
+  .nav-item:hover { background: var(--sidebar-bg); color: var(--text); }
+
+  .nav-item.active {
+    background: var(--cmu-red-light);
+    color: var(--cmu-red);
+    font-weight: 500;
+  }
+
+  .nav-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 12px 12px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .user-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--blue);
+    flex-shrink: 0;
+  }
+
+  .user-name { font-size: 12px; font-weight: 500; color: var(--text); }
+  .user-id { font-size: 11px; color: var(--muted); }
+
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .topbar-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .tab-row {
+    display: flex;
+    gap: 4px;
+    background: var(--sidebar-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+  }
+
+  .tab {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .tab.active {
+    background: var(--white);
+    color: var(--text);
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .content {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .alert-banner {
+    background: var(--amber-light);
+    border: 1px solid rgba(186,117,23,0.25);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .alert-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+    flex-shrink: 0;
+  }
+
+  .alert-text {
+    font-size: 12px;
+    color: #633806;
+    flex: 1;
+  }
+
+  .alert-text strong { font-weight: 500; }
+
+  .alert-action {
+    font-size: 11px;
+    color: var(--amber);
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .section-heading {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .stat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 100px;
+    margin-top: 2px;
+    width: fit-content;
+  }
+
+  .badge-green { background: var(--cmu-teal-light); color: var(--cmu-teal); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+  .badge-red { background: var(--cmu-red-light); color: var(--cmu-red); }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .card-action {
+    font-size: 11px;
+    color: var(--cmu-red);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .req-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .req-item:last-child { border-bottom: none; }
+
+  .req-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .req-check.met { background: var(--cmu-teal-light); }
+  .req-check.unmet { background: var(--sidebar-bg); border: 1.5px solid var(--border); }
+  .req-check.partial { background: var(--amber-light); }
+
+  .req-check-inner {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .check-met { background: var(--cmu-teal); }
+  .check-partial { background: var(--amber); }
+
+  .req-info { flex: 1; }
+  .req-name { font-size: 12px; font-weight: 400; color: var(--text); }
+  .req-detail { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .req-status {
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .progress-bar-wrap {
+    height: 5px;
+    background: var(--sidebar-bg);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+  }
+
+  .fill-green { background: var(--cmu-teal); }
+  .fill-amber { background: var(--amber); }
+  .fill-red { background: var(--cmu-red); }
+  .fill-blue { background: var(--blue); }
+
+  .endorsement-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .endorsement-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .prof-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .end-info { flex: 1; }
+  .end-name { font-size: 12px; font-weight: 400; color: var(--text); }
+  .end-dept { font-size: 11px; color: var(--muted); }
+
+  .end-tag {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  .tag-pending { background: var(--amber-light); color: var(--amber); }
+  .tag-received { background: var(--cmu-teal-light); color: var(--cmu-teal); }
+  .tag-draft { background: var(--sidebar-bg); color: var(--muted); border: 1px solid var(--border); }
+
+  .compose-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 9px;
+    border: 1.5px dashed rgba(196,18,48,0.3);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--cmu-red);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 10px;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.12s;
+  }
+
+  .compose-btn:hover { background: var(--cmu-red-light); }
+
+  .news-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .news-item:last-child { border-bottom: none; }
+
+  .news-date-block {
+    flex-shrink: 0;
+    width: 36px;
+    text-align: center;
+  }
+
+  .news-day {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .news-month {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .news-body { flex: 1; }
+  .news-title { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .news-source { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .news-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .dot-red { background: var(--cmu-red); }
+  .dot-blue { background: var(--blue); }
+  .dot-teal { background: var(--cmu-teal); }
+
+  .full-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .eligibility-meter {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .meter-ring {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+  }
+
+  .meter-ring svg {
+    transform: rotate(-90deg);
+  }
+
+  .meter-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .meter-pct {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .meter-label {
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .meter-info { flex: 1; }
+  .meter-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .meter-desc { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  .criteria-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .criteria-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .criteria-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .criteria-icon-green { background: var(--cmu-teal-light); }
+  .criteria-icon-amber { background: var(--amber-light); }
+  .criteria-icon-red { background: var(--cmu-red-light); }
+
+  .criteria-body { flex: 1; }
+  .criteria-name { font-size: 11px; font-weight: 500; color: var(--text); }
+  .criteria-val { font-size: 11px; color: var(--muted); }
+
+  .criteria-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .window-banner {
+    background: var(--cmu-red-light);
+    border: 1px solid rgba(196,18,48,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .window-label { font-size: 12px; font-weight: 500; color: var(--cmu-red); }
+  .window-dates { font-size: 11px; color: rgba(196,18,48,0.7); margin-top: 2px; }
+
+  .window-countdown {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--cmu-red);
+  }
+
+  .window-countdown-label {
+    font-size: 10px;
+    color: rgba(196,18,48,0.6);
+    text-align: right;
+  }
+</style>
+
+<div id="hub-root">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-pill">
+        <div class="logo-mark"><span>SCS</span></div>
+        <div>
+          <div class="logo-text">Master's Hub</div>
+          <div class="logo-sub">CMU · Spring 2025</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-label">Overview</span>
+      <div class="nav-item active">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Eligibility Tracker
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-label">Applications</span>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8h6M5 5.5h6M5 10.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        My Applications
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 14c0-2.2 1.8-4 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M11 9v5M8.5 11.5 11 9l2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Endorsements
+        <span class="stat-badge badge-amber" style="margin-left:auto;margin-top:0;padding:1px 6px;font-size:10px;">1</span>
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4Z" stroke="currentColor" stroke-width="1.3"/><path d="M8 6v4M6 8h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        New Application
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-label">Resources</span>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 2L9.5 5.5H13L10.3 7.8l1 3.5L8 9.5l-3.3 1.8 1-3.5L3 5.5h3.5L8 2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        Program Info
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M3 4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v9l-5-2-5 2V4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        Announcements
+        <span class="stat-badge badge-red" style="margin-left:auto;margin-top:0;padding:1px 6px;font-size:10px;">3</span>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-row">
+        <div class="avatar">AJ</div>
+        <div>
+          <div class="user-name">Alex Johnson</div>
+          <div class="user-id">ajohnson · SCS '26</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Dashboard</div>
+        <div class="topbar-sub">Last synced with SIO · 2 min ago</div>
+      </div>
+      <div class="tab-row">
+        <div class="tab active">Overview</div>
+        <div class="tab">Progress</div>
+        <div class="tab">Timeline</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="alert-banner">
+        <div class="alert-dot"></div>
+        <div class="alert-text"><strong>Direct Entry window opens in 23 days.</strong> Ensure your endorsement requests are submitted before the deadline.</div>
+        <div class="alert-action">View window →</div>
+      </div>
+
+      <div>
+        <div class="section-heading">Eligibility at a glance</div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">QPA (Overall)</div>
+            <div class="stat-value">3.74</div>
+            <div class="stat-badge badge-green">✓ Meets 3.5 min</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">600-level courses</div>
+            <div class="stat-value">3 <span style="font-size:13px;color:var(--muted);font-weight:400;">/ 4</span></div>
+            <div class="stat-badge badge-amber">1 remaining</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Endorsements</div>
+            <div class="stat-value">2 <span style="font-size:13px;color:var(--muted);font-weight:400;">/ 2</span></div>
+            <div class="stat-badge badge-green">✓ Complete</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Application status</div>
+            <div class="stat-value" style="font-size:15px;margin-top:3px;">Draft</div>
+            <div class="stat-badge badge-blue">In progress</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Requirements checklist</div>
+            <div class="card-action">View all</div>
+          </div>
+
+          <div class="req-item">
+            <div class="req-check met"><div class="req-check-inner check-met"></div></div>
+            <div class="req-info">
+              <div class="req-name">Minimum QPA 3.5</div>
+              <div class="req-detail">Pulled from SIO · Current: 3.74</div>
+            </div>
+            <div class="req-status" style="color:var(--cmu-teal);">Met</div>
+          </div>
+
+          <div class="req-item">
+            <div class="req-check partial"><div class="req-check-inner check-partial"></div></div>
+            <div class="req-info">
+              <div class="req-name">4 × 600-level courses</div>
+              <div class="req-detail">3 of 4 completed</div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill fill-amber" style="width:75%"></div></div>
+            </div>
+            <div class="req-status" style="color:var(--amber);">75%</div>
+          </div>
+
+          <div class="req-item">
+            <div class="req-check met"><div class="req-check-inner check-met"></div></div>
+            <div class="req-info">
+              <div class="req-name">Faculty endorsements</div>
+              <div class="req-detail">2 of 2 received</div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill fill-green" style="width:100%"></div></div>
+            </div>
+            <div class="req-status" style="color:var(--cmu-teal);">Met</div>
+          </div>
+
+          <div class="req-item">
+            <div class="req-check unmet"></div>
+            <div class="req-info">
+              <div class="req-name">SCS advisor approval</div>
+              <div class="req-detail">Schedule advising session</div>
+            </div>
+            <div class="req-status" style="color:var(--muted);">Pending</div>
+          </div>
+
+          <div class="req-item">
+            <div class="req-check unmet"></div>
+            <div class="req-info">
+              <div class="req-name">Application submitted</div>
+              <div class="req-detail">Due during Direct Entry window</div>
+            </div>
+            <div class="req-status" style="color:var(--muted);">Not started</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Endorsement requests</div>
+            <div class="card-action">Manage</div>
+          </div>
+
+          <div class="endorsement-item">
+            <div class="prof-avatar" style="background:#E1F5EE;color:#0F6E56;">SK</div>
+            <div class="end-info">
+              <div class="end-name">Prof. Sarah Kim</div>
+              <div class="end-dept">Machine Learning Dept.</div>
+            </div>
+            <div class="end-tag tag-received">Received</div>
+          </div>
+
+          <div class="endorsement-item">
+            <div class="prof-avatar" style="background:#E6F1FB;color:#185FA5;">MR</div>
+            <div class="end-info">
+              <div class="end-name">Prof. Marcus Rivera</div>
+              <div class="end-dept">Systems & Networking</div>
+            </div>
+            <div class="end-tag tag-received">Received</div>
+          </div>
+
+          <div class="endorsement-item">
+            <div class="prof-avatar" style="background:#FAEEDA;color:#BA7517;">JP</div>
+            <div class="end-info">
+              <div class="end-name">Prof. James Park</div>
+              <div class="end-dept">Human-Computer Interaction</div>
+            </div>
+            <div class="end-tag tag-pending">Pending · 4d</div>
+          </div>
+
+          <button class="compose-btn" onclick="sendPrompt('Draft an endorsement request email to a new professor in the SCS department')">
+            + Draft new endorsement request ↗
+          </button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="full-card">
+          <div class="card-header">
+            <div class="card-title">Overall eligibility score</div>
+            <div class="card-action">Details</div>
+          </div>
+          <div class="eligibility-meter">
+            <div class="meter-ring">
+              <svg width="64" height="64" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#F1EFE8" stroke-width="7"/>
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#0F6E56" stroke-width="7" stroke-dasharray="163.4" stroke-dashoffset="40.8" stroke-linecap="round"/>
+              </svg>
+              <div class="meter-center">
+                <div class="meter-pct">75%</div>
+                <div class="meter-label">ready</div>
+              </div>
+            </div>
+            <div class="meter-info">
+              <div class="meter-title">3 of 4 requirements met</div>
+              <div class="meter-desc">Complete one more 600-level course and submit your application to be fully eligible for Direct Entry.</div>
+            </div>
+          </div>
+          <div class="criteria-grid">
+            <div class="criteria-item">
+              <div class="criteria-icon criteria-icon-green">
+                <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l2.5 2.5L10 3.5" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+              </div>
+              <div class="criteria-body">
+                <div class="criteria-name">GPA requirement</div>
+                <div class="criteria-val">3.74 / 3.50</div>
+              </div>
+              <div class="criteria-status-dot" style="background:var(--cmu-teal);"></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-icon criteria-icon-amber">
+                <svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 2v4M6 8.5v1" stroke="#BA7517" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div class="criteria-body">
+                <div class="criteria-name">600-level courses</div>
+                <div class="criteria-val">3 of 4 done</div>
+              </div>
+              <div class="criteria-status-dot" style="background:var(--amber);"></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-icon criteria-icon-green">
+                <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l2.5 2.5L10 3.5" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+              </div>
+              <div class="criteria-body">
+                <div class="criteria-name">Endorsements</div>
+                <div class="criteria-val">2 of 2 secured</div>
+              </div>
+              <div class="criteria-status-dot" style="background:var(--cmu-teal);"></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-icon" style="background:var(--sidebar-bg);">
+                <svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" stroke="#888780" stroke-width="1.3" fill="none"/></svg>
+              </div>
+              <div class="criteria-body">
+                <div class="criteria-name">Application</div>
+                <div class="criteria-val">Not submitted</div>
+              </div>
+              <div class="criteria-status-dot" style="background:var(--muted);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="full-card">
+          <div class="card-header">
+            <div class="card-title">Announcements & windows</div>
+            <div class="card-action" style="display:flex;align-items:center;gap:4px;">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--cmu-red);display:inline-block;"></span> 3 new
+            </div>
+          </div>
+          <div class="news-item">
+            <div class="news-date-block">
+              <div class="news-day">12</div>
+              <div class="news-month">May</div>
+            </div>
+            <div class="news-dot dot-red"></div>
+            <div class="news-body">
+              <div class="news-title">Spring Direct Entry window opens — submit by June 2</div>
+              <div class="news-source">SCS Undergraduate News · Official</div>
+            </div>
+          </div>
+          <div class="news-item">
+            <div class="news-date-block">
+              <div class="news-day">08</div>
+              <div class="news-month">May</div>
+            </div>
+            <div class="news-dot dot-blue"></div>
+            <div class="news-body">
+              <div class="news-title">Advising hours extended through finals week</div>
+              <div class="news-source">Academic Advising · Info</div>
+            </div>
+          </div>
+          <div class="news-item">
+            <div class="news-date-block">
+              <div class="news-day">02</div>
+              <div class="news-month">May</div>
+            </div>
+            <div class="news-dot dot-teal"></div>
+            <div class="news-body">
+              <div class="news-title">New 600-level electives added for Fall 2025 registration</div>
+              <div class="news-source">SCS Mailing List · Courses</div>
+            </div>
+          </div>
+          <div class="window-banner">
+            <div>
+              <div class="window-label">Next Direct Entry window</div>
+              <div class="window-dates">May 12 – June 2, 2025</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="window-countdown">23</div>
+              <div class="window-countdown-label">days away</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
